@@ -5,8 +5,8 @@ import '../theme/app_theme.dart';
 class PlannerScreen extends StatefulWidget {
   final List<Task> tasks;
   final Future<bool> Function(Task) onAddTask;
-  final Function(int, bool) onToggleTask;
-  final Function(int) onDeleteTask;
+  final Future<void> Function(int, bool) onToggleTask;
+  final Future<void> Function(int) onDeleteTask;
 
   const PlannerScreen({
     super.key,

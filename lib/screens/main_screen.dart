@@ -7,6 +7,7 @@ import '../models/task_model.dart';
 import 'home_screen.dart';
 import 'planner_screen.dart';
 import 'ai_screen.dart';
+import 'notes_screen.dart';
 import 'progress_screen.dart';
 import 'profile_screen.dart';
 
@@ -24,11 +25,13 @@ class _MainScreenState extends State<MainScreen> {
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _tasksSubscription;
 
   CollectionReference<Map<String, dynamic>>? _userTasksRef() {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) {
       debugPrint('Task Firestore error: no logged-in user found.');
       return null;
     }
+
+    final uid = currentUser.uid;
 
     return FirebaseFirestore.instance
         .collection('users')
@@ -212,7 +215,7 @@ class _MainScreenState extends State<MainScreen> {
     }
 
     try {
-      debugPrint('Deleting task $taskId');
+      debugPrint('Deleting task $taskId from ${tasksRef.path}/$taskId');
       await tasksRef.doc(taskId).delete();
       debugPrint('Task $taskId deleted.');
     } on FirebaseException catch (e) {
@@ -250,13 +253,18 @@ class _MainScreenState extends State<MainScreen> {
     }
 
     final screens = [
-      HomeScreen(tasks: tasks),
+      HomeScreen(
+        tasks: tasks,
+        onToggleTask: toggleTask,
+        onNavigateToTab: (index) => setState(() => _currentIndex = index),
+      ),
       PlannerScreen(
         tasks: tasks,
         onAddTask: addTask,
         onToggleTask: toggleTask,
         onDeleteTask: deleteTask,
       ),
+      const NotesScreen(),
       const AiScreen(),
       ProgressScreen(tasks: tasks),
       ProfileScreen(tasks: tasks),
@@ -275,6 +283,7 @@ class _MainScreenState extends State<MainScreen> {
             icon: Icon(Icons.calendar_today),
             label: 'Planner',
           ),
+          BottomNavigationBarItem(icon: Icon(Icons.menu_book), label: 'Notes'),
           BottomNavigationBarItem(icon: Icon(Icons.smart_toy), label: 'AI'),
           BottomNavigationBarItem(
             icon: Icon(Icons.bar_chart),
